@@ -225,7 +225,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmtLong = k => parse(k).toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
 const fmtShort = k => parse(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
 const eventsOn = k => S.events.filter(e => e.date === k).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-const allFree = k => { const a = S.avail[k] || {}; return S.members.length && S.members.every(m => a[m.name] === 'y'); };
+const people = () => S.members.filter(m => !m.vacant); // vacant = gold holding slice, not a person
+const allFree = k => { const a = S.avail[k] || {}, p = people(); return p.length && p.every(m => a[m.name] === 'y'); };
 const isAdmin = () => me && !me.viewer && me.name === S.admin;
 const canMark = () => me && !me.viewer;
 
@@ -261,7 +262,7 @@ function renderLogin(){
   $('#app').innerHTML = `
     <div class="login">
       <div class="label">Select player</div>
-      <div class="names">${S.members.map(m=>`<button data-n="${esc(m.name)}"><span class="sw" style="background:${m.color}"></span>${esc(m.name)}</button>`).join('')}</div>
+      <div class="names">${people().map(m=>`<button data-n="${esc(m.name)}"><span class="sw" style="background:${m.color}"></span>${esc(m.name)}</button>`).join('')}</div>
       <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="PIN">
       <button class="primary" id="go" style="width:200px">Start</button>
       <div class="err" id="err"></div>
@@ -345,7 +346,7 @@ function renderForgot(){
     <div class="pinbox">
       <div class="label">Forgot PIN</div>
       <p>Tap your name and enter your mobile number. We'll text you a link to choose a new PIN.</p>
-      <div class="names">${S.members.map(m=>`<button data-n="${esc(m.name)}"><span class="sw" style="background:${m.color}"></span>${esc(m.name)}</button>`).join('')}</div>
+      <div class="names">${people().map(m=>`<button data-n="${esc(m.name)}"><span class="sw" style="background:${m.color}"></span>${esc(m.name)}</button>`).join('')}</div>
       <input class="pin tel" id="fph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07…">
       <button class="primary" id="fsend" style="width:240px">Text me a link</button>
       <div class="err" id="err"></div>
@@ -434,7 +435,7 @@ function render(){
 
   $('#app').innerHTML = `
     ${viewOnly ? '' : `<div class="legend">
-      ${S.members.map(mm=>`<span><i class="sw" style="background:${mm.color}"></i>${esc(mm.name)}</span>`).join('')}
+      ${people().map(mm=>`<span><i class="sw" style="background:${mm.color}"></i>${esc(mm.name)}</span>`).join('')}
     </div>`}
     <div class="monthbar">
       <button class="nav" id="prev" aria-label="Previous month">‹</button>
@@ -523,11 +524,11 @@ function openDay(k, refresh){
   const a = S.avail[k] || {};
   const mine = canMark() ? a[me.name] : null;
   const evs = eventsOn(k);
-  const yes = S.members.filter(m=>a[m.name]==='y').length;
+  const yes = people().filter(m=>a[m.name]==='y').length;
 
   $('#sheetBody').innerHTML = `
     <h2>${fmtLong(k)}</h2>
-    ${viewOnly ? (evs.length ? '' : '<div style="color:var(--dim)">No gig on this date.</div>') : `<div style="color:var(--dim)">${allFree(k) ? '<span style="color:#fff">Everyone is free</span>' : `${yes} of ${S.members.length} available`}</div>`}
+    ${viewOnly ? (evs.length ? '' : '<div style="color:var(--dim)">No gig on this date.</div>') : `<div style="color:var(--dim)">${allFree(k) ? '<span style="color:#fff">Everyone is free</span>' : `${yes} of ${people().length} available`}</div>`}
 
     ${canMark() ? `
       <div class="label">You — ${esc(me.name)}</div>
@@ -537,7 +538,7 @@ function openDay(k, refresh){
       ${mine==='y' ? `<div style="color:var(--dim);font-size:19px;margin-top:10px">Tap again to take it back.</div>` : ''}` : ''}
 
     ${viewOnly ? '' : '<div class="label">The band</div>'}
-    ${S.members.map(m=>{
+    ${people().map(m=>{
       const s=a[m.name];
       return `<div class="mem"><span class="sw" style="background:${m.color}"></span><span class="nm">${esc(m.name)}</span>
         <span class="st ${s==='y'?'y':'u'}">${s==='y'?'Available':'Not yet'}</span></div>`;
@@ -607,6 +608,7 @@ function triSVG(k, d, up, evs, today, full){
     if (slot === 'date'){ ds = s[key]; g += `<polygon points="${pts(s[key])}" fill="${today?'#fff':'#000'}"/>`; continue; }
     const m = S.members[slot];
     if (viewOnly || !m){ g += `<polygon points="${pts(s[key])}" fill="#161616"/>`; continue; }
+    if (m.vacant){ g += `<polygon data-slot="${slot}" points="${pts(s[key])}" fill="${m.color}" fill-opacity="${DIM}"/>`; continue; }
     g += `<polygon data-slot="${slot}" points="${pts(s[key])}" fill="${m.color}" fill-opacity="${a[m.name]==='y'?1:DIM}"/>`;
   }
   const outline = up ? [[50,0],[100,TH],[0,TH]] : [[0,0],[100,0],[50,TH]];

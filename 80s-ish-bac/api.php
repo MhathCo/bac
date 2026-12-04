@@ -27,7 +27,7 @@ function clientIp(): string {
 }
 
 function member(string $name): ?array {
-    foreach (MEMBERS as $m) if ($m['name'] === $name) return $m;
+    foreach (MEMBERS as $m) if (empty($m['vacant']) && $m['name'] === $name) return $m;
     return null;
 }
 function viewer(string $name): ?array {
@@ -84,7 +84,7 @@ function loginReply(string $name): array {
 }
 
 function complete(array $avail, string $date): bool {
-    foreach (MEMBERS as $m) if (($avail[$date][$m['name']] ?? '') !== 'y') return false;
+    foreach (MEMBERS as $m) if (empty($m['vacant']) && ($avail[$date][$m['name']] ?? '') !== 'y') return false;
     return true;
 }
 function prettyDate(string $d): string { return date('D j M', strtotime($d)); }
@@ -147,7 +147,7 @@ function publicState(array $d): array {
     return [
         'band'    => BAND_NAME,
         'admin'   => ADMIN,
-        'members' => array_map(fn($m) => ['name' => $m['name'], 'color' => $m['color']], MEMBERS),
+        'members' => array_map(fn($m) => ['name' => $m['name'], 'color' => $m['color'], 'vacant' => !empty($m['vacant'])], MEMBERS),
         'avail'   => (object)$d['avail'],
         'events'  => array_values($d['events']),
     ];
@@ -169,7 +169,7 @@ $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
 switch ($action) {
     case 'members': // public: just enough for the login screen
         out(['band' => BAND_NAME,
-             'members' => array_map(fn($m) => ['name' => $m['name'], 'color' => $m['color']], MEMBERS)]);
+             'members' => array_map(fn($m) => ['name' => $m['name'], 'color' => $m['color'], 'vacant' => !empty($m['vacant'])], MEMBERS)]);
 
     case 'public': // "Just looking": gigs only — no availability, rehearsals, other entries or notes
         $gigs = array_values(array_filter(readData()['events'], fn($e) => $e['type'] === 'gig'));
@@ -297,7 +297,7 @@ switch ($action) {
             return $d;
         });
         if ($became) {
-            notify(array_column(MEMBERS, 'name'), ['title' => BAND_NAME . ' — everyone\'s free!',
+            notify(array_column(array_filter(MEMBERS, fn($m) => empty($m['vacant'])), 'name'), ['title' => BAND_NAME . ' — everyone\'s free!',
                 'body' => prettyDate($date) . ': all five of you are available.', 'tag' => 'free-' . $date]);
         }
         out(publicState($d));
