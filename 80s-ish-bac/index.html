@@ -174,6 +174,7 @@ h1{animation:titleflash 1.2s steps(1) infinite}
 .pin.tel{letter-spacing:.08em;font-size:26px;max-width:280px}
 .pinbox .names{margin:4px 3px 20px}
 footer{text-align:right;margin-top:34px;padding-right:2px;font-family:var(--brand);font-weight:700;font-size:15px;letter-spacing:.01em;color:#fff}
+footer a{color:inherit;text-decoration:none}
 @media (max-width:420px){
   h1{font-size:22px} .deco{gap:12px}
   .day .num{font-size:9px} .ev{font-size:6px;padding:1px 2px}
@@ -189,7 +190,7 @@ footer{text-align:right;margin-top:34px;padding-right:2px;font-family:var(--bran
     <div class="who" id="who"></div>
   </header>
   <main id="app"></main>
-  <footer>MhathCo</footer>
+  <footer><a href="https://mhath.com" target="_blank" rel="noopener">MhathCo</a></footer>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -435,7 +436,7 @@ function render(){
 
   $('#app').innerHTML = `
     ${viewOnly ? '' : `<div class="legend">
-      ${people().map(mm=>`<span><i class="sw" style="background:${mm.color}"></i>${esc(mm.name)}</span>`).join('')}
+      ${S.members.map(mm=>`<span><i class="sw" style="background:${mm.color}"></i>${esc(mm.name)}</span>`).join('')}
     </div>`}
     <div class="monthbar">
       <button class="nav" id="prev" aria-label="Previous month">‹</button>
@@ -608,7 +609,7 @@ function triSVG(k, d, up, evs, today, full){
     if (slot === 'date'){ ds = s[key]; g += `<polygon points="${pts(s[key])}" fill="${today?'#fff':'#000'}"/>`; continue; }
     const m = S.members[slot];
     if (viewOnly || !m){ g += `<polygon points="${pts(s[key])}" fill="#161616"/>`; continue; }
-    if (m.vacant){ g += `<polygon data-slot="${slot}" points="${pts(s[key])}" fill="${m.color}" fill-opacity="${DIM}"/>`; continue; }
+    if (m.vacant){ g += `<polygon data-slot="${slot}" points="${pts(s[key])}" fill="${m.color}"/>`; continue; }
     g += `<polygon data-slot="${slot}" points="${pts(s[key])}" fill="${m.color}" fill-opacity="${a[m.name]==='y'?1:DIM}"/>`;
   }
   const outline = up ? [[50,0],[100,TH],[0,TH]] : [[0,0],[100,0],[50,TH]];

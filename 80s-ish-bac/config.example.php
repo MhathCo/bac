@@ -34,7 +34,7 @@ const MEMBERS = [
     ['name' => 'Math',  'color' => '#a6ff3b', 'pin' => '1111'],
     ['name' => 'Sarah', 'color' => '#ff8a1f', 'pin' => '2222'],
     ['name' => 'Bobs',  'color' => '#ff2e88', 'pin' => '3333'],
-    ['name' => 'Vacant', 'color' => '#d4af37', 'pin' => '', 'vacant' => true], // gold holding slice (Simon's old spot)
+    ['name' => 'Ex keys', 'color' => '#d4af37', 'pin' => '', 'vacant' => true], // gold holding slice (Simon's old spot)
     ['name' => 'Mike',  'color' => '#8fd3ff', 'pin' => '5555'],
 ];
 
