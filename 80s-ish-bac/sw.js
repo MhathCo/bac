@@ -1,6 +1,16 @@
-// BAC service worker: shows notifications. No offline caching (so updates always show up).
+// BAC service worker v2: shows notifications, and always loads the newest page (never an old saved copy).
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  self.clients.claim()
+    .then(() => self.clients.matchAll({ type: 'window' }))
+    .then(list => Promise.all(list.map(c => c.navigate(c.url).catch(() => {})))) // reload open copies once
+));
+
+// Page loads skip the phone's saved copy and go to the server
+self.addEventListener('fetch', e => {
+  if (e.request.mode !== 'navigate' || e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request.url, { cache: 'no-store', credentials: 'same-origin' }).catch(() => fetch(e.request)));
+});
 
 self.addEventListener('push', e => {
   let d = {};
